@@ -72,8 +72,7 @@ final class HabitacionController extends AbstractController
     #[Route('/show', name: 'api_habitaciones_show', methods: ['GET'])]
     public function show(Request $request): JsonResponse
     {
-        $hab_id = $request->query->getInt('hab_id', 0);
-
+        $hab_id = $request->query->getString('hab_id', 0);
         $data = $this->habitacionRep->findBy(['hab_id' => $hab_id]);
 
         $room = array_map(function ($room) {
@@ -85,7 +84,6 @@ final class HabitacionController extends AbstractController
                     'paciente' => null
                 ];
             }
-
             $fechaNacimiento = $patient->getPacFechaNacimiento();
             $edad = $this->calcAge($fechaNacimiento);
 

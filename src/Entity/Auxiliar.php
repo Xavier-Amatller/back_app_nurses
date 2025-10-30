@@ -92,7 +92,7 @@ class Auxiliar implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setAuxPassword(string $aux_password): static
     {
-        $this->aux_password = $aux_password; 
+        $this->aux_password = $aux_password;
 
         return $this;
     }
@@ -100,8 +100,18 @@ class Auxiliar implements UserInterface, PasswordAuthenticatedUserInterface
     // Métodos requeridos por UserInterface
     public function getRoles(): array
     {
-        return $this->roles ?? ['ROLE_AUXILIAR']; 
+        $roles = $this->roles ?? [];
+
+        foreach ($roles as $rol) {
+            // Si el rol contiene la palabra "infermeria", añadimos el rol técnico
+            if (str_contains($rol, 'infermeria')) {
+                $roles[] = 'ROLE_AUXILIAR';
+            }
+        }
+
+        return array_unique($roles);
     }
+
 
     public function setRoles(array $roles): self
     {

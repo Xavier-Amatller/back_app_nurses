@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\HttpFoundation\Response;
+
 
 #[Route('/api/pacientes')]
 #[IsGranted('ROLE_ADMIN')]
@@ -91,7 +93,10 @@ class PacienteController extends AbstractController
         $patient = $this->patientRep->findOneBy(['pac_num_historial' => $pac_num_historial]);
 
         if (!$patient) {
-            return new JsonResponse(['error' => 'Paciente no encontrado', $pac_num_historial]);
+            return new JsonResponse(
+                ['error' => 'Paciente no encontrado'],
+                Response::HTTP_NOT_FOUND // ← aquí el cambio importante
+            );
         }
 
         return new JsonResponse(["paciente" => [

@@ -26,6 +26,25 @@ Before starting, make sure you have installed:
 - **MySQL** or **MariaDB** >= 5.7
 - **Web server** (Apache/Nginx) or use Symfony's built-in server
 - **Git** to clone the repository
+-  **[Scoop](https://scoop.sh/)** (Windows package manager, optional but recommended)
+  
+### Typical Installation of Scoop
+
+**1️⃣ Normal user mode** (recommended, simplest):
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+```
+
+**2️⃣ Administrator mode** (required only for global/admin installation):
+
+```powershell
+irm get.scoop.sh -outfile 'install.ps1'
+.\install.ps1 -RunAsAdmin [-OtherParameters ...]
+# I don't care about other parameters and want a one-line command
+iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+```
 
 ## 📦 Installation
 

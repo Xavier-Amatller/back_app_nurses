@@ -77,8 +77,7 @@ DATABASE_URL="mysql://username:password@127.0.0.1:3306/tcai?serverVersion=8.0"
 
 **Option A: With Symfony commands (automatic)**
 ```bash
-php bin/console doctrine:database:create
-php bin/console doctrine:migrations:migrate
+ php bin/console doctrine:database:create --env=dev  
 ```
 
 **Option B: Manually with XAMPP/phpMyAdmin**
@@ -96,7 +95,10 @@ php bin/console doctrine:migrations:migrate
 
 To populate the database with sample data using Doctrine Fixtures and Faker:
 ```bash
-php bin/console doctrine:fixtures:load
+php bin/console doctrine:schema:update --force --env=dev
+```
+```bash
+php bin/console doctrine:fixtures:load --env=dev    
 ```
 
 This will generate realistic data for:

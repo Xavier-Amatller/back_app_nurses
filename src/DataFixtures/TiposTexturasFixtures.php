@@ -12,16 +12,17 @@ class TiposTexturasFixtures extends Fixture
     {
         $texturas = [
             'Normal',
-            'Blanda',
-            'Baja en sal',
-            'Para diabéticos',
+            'Tova',
+            'Baixa en sal',
+            'Per a diabètics',
             'Triturada',
             'Líquida',
-            'Hipocalórica',
+            'Hipocalòrica',
             'Hiperproteica',
-            'Sin gluten',
-            'Baja en grasas',
+            'Sense gluten',
+            'Baixa en greixos',
         ];
+
         foreach ($texturas as $desc) {
             $tipoTextura = new TiposTexturas();
             $tipoTextura->setTTextDesc($desc);

@@ -12,16 +12,17 @@ class TiposDietaFixtures extends Fixture
     {
         $hospitalDiets = [
             'Dieta líquida completa',
-            'Dieta blanda',
-            'Dieta hiposódica',
-            'Dieta diabética',
-            'Dieta hipocalórica',
-            'Dieta alta en proteínas',
-            'Dieta sin gluten',
-            'Dieta normocalórica',
-            'Dieta para insuficiencia renal',
-            'Dieta cardiaca'
+            'Dieta tova',
+            'Dieta hiposòdica',
+            'Dieta diabètica',
+            'Dieta hipocalòrica',
+            'Dieta alta en proteïnes',
+            'Dieta sense gluten',
+            'Dieta normocalòrica',
+            'Dieta per a insuficiència renal',
+            'Dieta cardíaca'
         ];
+
 
         foreach ($hospitalDiets as $desc) {
             $tipoDieta = new TiposDieta();

@@ -35,6 +35,7 @@ class RegistroFixtures extends Fixture implements DependentFixtureInterface
             }
         }
         $manager->flush();
+        
     }
 
     // This ensures that dependencies (Patients and Assistants) are loaded first.

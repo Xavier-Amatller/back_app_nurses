@@ -94,6 +94,7 @@ php bin/console doctrine:migrations:migrate
 ### 5. Load test data (Fixtures)
 
 To populate the database with sample data using Doctrine Fixtures and Faker:
+
 ```bash
 php bin/console doctrine:schema:update --force --env=dev
 ```
@@ -106,6 +107,22 @@ This will generate realistic data for:
 - Rooms
 - Patients
 - Medical records
+
+### Reset / Reload Database
+
+If you want to reset the database and reload the fixtures, run the following commands:
+
+# Drop the existing database
+php bin/console doctrine:database:drop --force --env=dev
+
+# Recreate the database
+php bin/console doctrine:database:create --env=dev
+
+# Update the database schema
+php bin/console doctrine:schema:update --force --env=dev
+
+# Load the fixtures
+php bin/console doctrine:fixtures:load --env=dev
 
 ### 6. Start the development server
 

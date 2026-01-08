@@ -112,18 +112,22 @@ This will generate realistic data for:
 
 If you want to reset the database and reload the fixtures, run the following commands:
 
-# Drop the existing database
+- ### Drop the existing database
+```
 php bin/console doctrine:database:drop --force --env=dev
-
-# Recreate the database
+```
+- ### Recreate the database
+```
 php bin/console doctrine:database:create --env=dev
-
-# Update the database schema
+```
+- ### Update the database schema
+```
 php bin/console doctrine:schema:update --force --env=dev
-
-# Load the fixtures
+```
+- ### Load the fixtures
+```
 php bin/console doctrine:fixtures:load --env=dev
-
+```
 ### 6. Start the development server
 
 With Symfony CLI:

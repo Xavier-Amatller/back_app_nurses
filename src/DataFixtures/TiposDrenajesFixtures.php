@@ -11,15 +11,15 @@ class TiposDrenajesFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         $tipos = [
-            'Drenaje torácico',
-            'Drenaje pleural',
-            'Drenaje peritoneal',
-            'Drenaje de Jackson-Pratt',
-            'Drenaje de Penrose',
-            'Drenaje ventricular',
-            'Drenaje de Redon',
-            'Drenaje de Kehr',
-            'Drenaje de Foley'
+            'Drenatge toràcic',
+            'Drenatge pleural',
+            'Drenatge peritoneal',
+            'Drenatge de Jackson-Pratt',
+            'Drenatge de Penrose',
+            'Drenatge ventricular',
+            'Drenatge de Redon',
+            'Drenatge de Kehr',
+            'Drenatge de Foley'
         ];
 
         foreach ($tipos as $desc) {

@@ -136,9 +136,8 @@ final class HabitacionController extends AbstractController
             ]);
         }
 
-        // Dar de alta
         $room->setPaciente(null);
-        $room->setHabObs('Vacía');
+        $room->setHabObs('Buida');
 
         $em->flush();
 
@@ -146,7 +145,7 @@ final class HabitacionController extends AbstractController
             'message' => 'Paciente dado de alta correctamente',
             'data' => [
                 'hab_id' => $room->getHabId(),
-                'estado' => 'Vacía'
+                'estado' => 'Buida'
             ]
         ]);
     }
@@ -155,7 +154,7 @@ final class HabitacionController extends AbstractController
     #[Route('/{hab_id}/assign', name: 'api_habitaciones_assign', methods: ['POST'])]
     public function assign(string $hab_id, Request $request, EntityManagerInterface $entityManager): JsonResponse
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        // $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $room = $this->habitacionRep->findOneBy(['hab_id' => $hab_id]);
         if (!$room) {
@@ -179,7 +178,7 @@ final class HabitacionController extends AbstractController
         }
 
         $room->setPaciente($patient);
-        $room->setHabObs('Ocupada');
+        $room->setHabObs('Buida');
 
         $entityManager->persist($room);
         $entityManager->flush();

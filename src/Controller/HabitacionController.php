@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 
 #[Route('/api/rooms')]
-#[IsGranted('ROLE_AUXILIAR')]
+// #[IsGranted('ROLE_AUXILIAR')]
 final class HabitacionController extends AbstractController
 {
     private $habitacionRep;
@@ -119,10 +119,10 @@ final class HabitacionController extends AbstractController
     }
 
 
-    #[Route('/{hab_id}/unsubscribe', name: 'api_habitaciones_unsubscribe', methods: ['PUT'])]
-    public function unsubscribe(string $hab_id, EntityManagerInterface $entityManager): JsonResponse
+    #[Route('/{hab_id}/discharge', name: 'api_habitaciones_discharge', methods: ['PUT'])]
+    public function discharge(string $hab_id, EntityManagerInterface $em): JsonResponse
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        // $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $room = $this->habitacionRep->findOneBy(['hab_id' => $hab_id]);
 
@@ -132,30 +132,25 @@ final class HabitacionController extends AbstractController
 
         if (!$room->getPaciente()) {
             return new JsonResponse([
-                'message' => 'Habitación ya vacía',
-                'data' => [
-                    'hab_id' => $room->getHabId(),
-                    'hab_obs' => $room->getHabObs(),
-                    'paciente' => $room->getPaciente()
-                ]
+                'message' => 'La habitación ya está vacía'
             ]);
         }
 
-        $room->setHabObs('');
+        // Dar de alta
         $room->setPaciente(null);
+        $room->setHabObs('Vacía');
 
-        $entityManager->persist($room);
-        $entityManager->flush();
+        $em->flush();
 
         return new JsonResponse([
-            'message' => 'Paciente desasignado correctamente',
+            'message' => 'Paciente dado de alta correctamente',
             'data' => [
                 'hab_id' => $room->getHabId(),
-                'hab_obs' => $room->getHabObs(),
-                'paciente' => $room->getPaciente()
+                'estado' => 'Vacía'
             ]
         ]);
     }
+
 
     #[Route('/{hab_id}/assign', name: 'api_habitaciones_assign', methods: ['POST'])]
     public function assign(string $hab_id, Request $request, EntityManagerInterface $entityManager): JsonResponse

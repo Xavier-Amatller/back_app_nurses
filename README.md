@@ -132,7 +132,7 @@ php bin/console doctrine:fixtures:load --env=dev
 
 With Symfony CLI:
 ```bash
-symfony server:start
+symfony server:start --allow-http --no-tls --port=8000 --listen-ip=0.0.0.0
 ```
 
 Or with PHP's built-in server:

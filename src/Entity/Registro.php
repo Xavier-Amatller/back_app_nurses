@@ -26,23 +26,23 @@ class Registro
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $reg_timestamp = null;
 
-    #[ORM\OneToOne(targetEntity: ConstantesVitales::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(targetEntity: ConstantesVitales::class, inversedBy: 'registro', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(name: 'cv_id', referencedColumnName: 'id', nullable: true)]
     private ?ConstantesVitales $cv_id = null;
 
-    #[ORM\OneToOne(targetEntity: Dieta::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(targetEntity: Dieta::class, inversedBy: 'registro', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(name: 'die_id', referencedColumnName: 'id', nullable: true)]
     private ?Dieta $die_id = null;
 
-    #[ORM\OneToOne(targetEntity: Movilizacion::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(targetEntity: Movilizacion::class, inversedBy: 'registro', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(name: 'mov_id', referencedColumnName: 'id', nullable: true)]
     private ?Movilizacion $mov_id = null;
 
-    #[ORM\OneToOne(targetEntity: Diagnostico::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(targetEntity: Diagnostico::class, inversedBy: 'registro', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(name: 'dia_id', referencedColumnName: 'id', nullable: true)]
     private ?Diagnostico $dia_id = null;
 
-    #[ORM\OneToOne(targetEntity: Drenaje::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(targetEntity: Drenaje::class, inversedBy: 'registro', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(name: 'dre_id', referencedColumnName: 'id', nullable: true)]
     private ?Drenaje $dre_id = null;
 
@@ -128,12 +128,17 @@ class Registro
         return $this->dia_id;
     }
 
-    public function setDiagnostico(?Diagnostico $dia_id): static
+    public function setDiagnostico(?Diagnostico $diagnostico): self
     {
-        $this->dia_id = $dia_id;
+        $this->dia_id = $diagnostico;
+
+        if ($diagnostico && $diagnostico->getRegistro() !== $this) {
+            $diagnostico->setRegistro($this);
+        }
 
         return $this;
     }
+
 
     public function getDrenaje(): ?Drenaje
     {

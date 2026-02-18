@@ -10,6 +10,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\HttpFoundation\Response;
+use App\Repository\PacienteRepository;
+
+
 
 #[Route('/api/pacientes')]
 #[IsGranted('ROLE_ADMIN')]
@@ -17,7 +21,7 @@ class PacienteController extends AbstractController
 {
     private $patientRep;
 
-    public function __construct(EntityManagerInterface $entityManager)
+    public function __construct(EntityManagerInterface $entityManager, private PacienteRepository $pacienteRep)
     {
         $this->patientRep = $entityManager->getRepository(Paciente::class);
     }
@@ -91,7 +95,10 @@ class PacienteController extends AbstractController
         $patient = $this->patientRep->findOneBy(['pac_num_historial' => $pac_num_historial]);
 
         if (!$patient) {
-            return new JsonResponse(['error' => 'Paciente no encontrado', $pac_num_historial]);
+            return new JsonResponse(
+                ['error' => 'Paciente no encontrado'],
+                Response::HTTP_NOT_FOUND // ← aquí el cambio importante
+            );
         }
 
         return new JsonResponse(["paciente" => [
@@ -168,5 +175,22 @@ class PacienteController extends AbstractController
         $entityManager->flush();
 
         return new JsonResponse(['message' => 'Paciente actualizado con éxito']);
+    }
+     #[Route('/available', name: 'api_pacientes_available', methods: ['GET'])]
+    public function available(): JsonResponse
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $patients = $this->pacienteRep->findPacientesSinHabitacion();
+
+        $data = array_map(function($p) {
+            return [
+                'id' => $p->getId(),
+                'pac_nombre' => $p->getPacNombre(),
+                'pac_apellidos' => $p->getPacApellidos(),
+            ];
+        }, $patients);
+
+        return new JsonResponse($data);
     }
 }

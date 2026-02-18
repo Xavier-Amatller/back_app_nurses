@@ -20,7 +20,7 @@ class Habitacion
     #[ORM\Column(length: 255)]
     private ?string $hab_obs = null;
 
-    #[ORM\OneToOne(targetEntity: Paciente::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(targetEntity: Paciente::class)]
     #[ORM\JoinColumn(name: 'pac_id', referencedColumnName: 'id', nullable: true)]
     private ?Paciente $pac_id = null;
 

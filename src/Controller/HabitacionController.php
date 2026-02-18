@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 
 #[Route('/api/rooms')]
-// #[IsGranted('ROLE_AUXILIAR')]
+#[IsGranted('ROLE_AUXILIAR')]
 final class HabitacionController extends AbstractController
 {
     private $habitacionRep;
@@ -122,7 +122,7 @@ final class HabitacionController extends AbstractController
     #[Route('/{hab_id}/discharge', name: 'api_habitaciones_discharge', methods: ['PUT'])]
     public function discharge(string $hab_id, EntityManagerInterface $em): JsonResponse
     {
-        // $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $room = $this->habitacionRep->findOneBy(['hab_id' => $hab_id]);
 
@@ -154,7 +154,7 @@ final class HabitacionController extends AbstractController
     #[Route('/{hab_id}/assign', name: 'api_habitaciones_assign', methods: ['POST'])]
     public function assign(string $hab_id, Request $request, EntityManagerInterface $entityManager): JsonResponse
     {
-        // $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $room = $this->habitacionRep->findOneBy(['hab_id' => $hab_id]);
         if (!$room) {

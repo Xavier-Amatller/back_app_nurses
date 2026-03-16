@@ -7,45 +7,46 @@ use App\Entity\Paciente;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Faker\Factory as FakerFactory;
+use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 
-class HabitacionFixtures extends Fixture
+class HabitacionFixtures extends Fixture implements DependentFixtureInterface
 {
+    public function getDependencies(): array
+    {
+        return [
+            PacienteFixtures::class
+        ];
+    }
+
     public function load(ObjectManager $manager): void
     {
         $faker = FakerFactory::create('ca_ES');
 
-        // Obtain the data of the patients
         $pacientes = $manager->getRepository(Paciente::class)->findAll();
-        $numHabitaciones = 20;
         $pacientesDisponibles = $pacientes;
+
+        $numHabitaciones = 20;
+
         for ($i = 1; $i <= $numHabitaciones; $i++) {
+
+            if (empty($pacientesDisponibles)) {
+                throw new \Exception("No hi ha suficients pacients per assignar les 20 habiatcions.");
+            }
+
             $habitacion = new Habitacion();
+
             $habitacion->setHabId('H' . str_pad((string)$i, 3, '0', STR_PAD_LEFT));
-            // Observations of the rooms without patients
-            $observacionesLibres = [
-                "Habitació en manteniment.",
-                "Habitació lliure sense assignar.",
-                "Habitació amb llit ajustable i equipament mèdic.",
-                "Habitació amb bany privat.",
-                "Habitació preparada per a nou ingrés."
-            ];
-           // Observations of the rooms with assigned patients
-            $observacionesPaciente = [
+
+            $paciente = array_pop($pacientesDisponibles);
+            $habitacion->setPaciente($paciente);
+
+            $habitacion->setHabObs($faker->randomElement([
                 "Pacient estable i sota observació mèdica.",
                 "Pacient amb control diari de constants vitals.",
                 "Pacient en procés de rehabilitació.",
                 "Pacient amb dieta específica recomanada.",
                 "Pacient necessita supervisió contínua."
-            ];
-            // assign a room to the patient
-            if (!empty($pacientesDisponibles) && $faker->boolean(70)) { 
-                $paciente = array_pop($pacientesDisponibles);
-                $habitacion->setPaciente($paciente);
-                $habitacion->setHabObs($faker->randomElement($observacionesPaciente));
-            } else {
-                // free room 
-                $habitacion->setHabObs($faker->randomElement($observacionesLibres));
-            }
+            ]));
 
             $manager->persist($habitacion);
         }

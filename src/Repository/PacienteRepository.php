@@ -40,4 +40,16 @@ class PacienteRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+// src/Repository/PacienteRepository.php
+
+public function findPacientesSinHabitacion(): array
+{
+    return $this->createQueryBuilder('p')
+        ->leftJoin('App\Entity\Habitacion', 'h', 'WITH', 'h.pac_id = p.id')
+        ->where('h.id IS NULL')
+        ->orderBy('p.pac_apellidos', 'ASC')
+        ->getQuery()
+        ->getResult();
+}
+
 }

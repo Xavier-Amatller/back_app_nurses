@@ -58,7 +58,7 @@ final class DietaController extends AbstractController
     }
 
     #[Route('/{id}', name: 'app_dieta_show', methods: ['GET'])]
-    public function getById(DietaRepository $dietaRepository, PacienteRepository $pacienteRepository, HabitacionRepository $habitacionRepository, RegistroRepository $registroRepository, int $id): Response
+    public function getById(DietaRepository $dietaRepository, PacienteRepository $pacienteRepository, HabitacionRepository $habitacionRepository, RegistroRepository $registroRepository, string $id): Response
     {
 
         $roomId = $id;

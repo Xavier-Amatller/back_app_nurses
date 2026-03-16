@@ -145,8 +145,7 @@ final class HabitacionController extends AbstractController
             'message' => 'Paciente dado de alta correctamente',
             'data' => [
                 'hab_id' => $room->getHabId(),
-                'hab_obs' => $room->getHabObs(),
-                'paciente' => $room->getPaciente()
+                'estado' => 'Buida'
             ]
         ]);
     }

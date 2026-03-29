@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\HttpFoundation\Response;
+
 
 #[Route('/api/rooms')]
 #[IsGranted('ROLE_AUXILIAR')]
@@ -72,51 +74,53 @@ final class HabitacionController extends AbstractController
     #[Route('/show', name: 'api_habitaciones_show', methods: ['GET'])]
     public function show(Request $request): JsonResponse
     {
-        $hab_id = $request->query->getInt('hab_id', 0);
+        $hab_id = $request->query->getString('hab_id', 0);
 
-        $data = $this->habitacionRep->findBy(['hab_id' => $hab_id]);
+        $room = $this->habitacionRep->findOneBy(['hab_id' => $hab_id]);
 
-        $room = array_map(function ($room) {
-            $patient = $room->getPaciente();
-            if (!$patient) {
-                return [
-                    'hab_id' => $room->getHabId(),
-                    'hab_obs' => $room->getHabObs(),
-                    'paciente' => null
-                ];
-            }
+        if (!$room) {
+            return new JsonResponse(
+                ['error' => 'Habitació no trobada'],
+                Response::HTTP_NOT_FOUND
+            );
+        }
 
+        $patient = $room->getPaciente();
+        $edad = null;
+
+        if ($patient && $patient->getPacFechaNacimiento()) {
             $fechaNacimiento = $patient->getPacFechaNacimiento();
             $edad = $this->calcAge($fechaNacimiento);
+        }
 
-            return [
-                'hab_id' => $room->getHabId(),
-                'hab_obs' => $room->getHabObs(),
-                'paciente' => $patient
-                    ? [
-                        'pac_id' => $patient->getId(),
-                        'pac_num_historial' => $patient->getPacNumHistorial(),
-                        'pac_nombre' => $patient->getPacNombre(),
-                        'pac_apellidos' => $patient->getPacApellidos(),
-                        'pac_edad' => $edad,
-                        'pac_fecha_nacimiento' => $patient->getPacFechaNacimiento()->format('d-m-Y'),
-                        'pac_lengua_materna' => $patient->getPacLenguaMaterna(),
-                        'pac_direccion_completa' => $patient->getPacDireccionCompleta(),
-                        'pac_antecedentes' => $patient->getPacAntecedentes(),
-                        'pac_alergias' => $patient->getPacAlergias(),
-                        'pac_nombre_cuidador' => $patient->getPacNombreCuidador(),
-                        'pac_telefono_cuidador' => $patient->getPacTelefonoCuidador(),
-                        'pac_fecha_ingreso' => $patient->getPacFechaIngreso()->format('d-m-Y'),
-                    ]
-                    : null,
-            ];
-        }, $data);
+        $roomData = [
+            'hab_id' => $room->getHabId(),
+            'hab_obs' => $room->getHabObs(),
+            'paciente' => $patient
+                ? [
+                    'pac_id' => $patient->getId(),
+                    'pac_num_historial' => $patient->getPacNumHistorial(),
+                    'pac_nombre' => $patient->getPacNombre(),
+                    'pac_apellidos' => $patient->getPacApellidos(),
+                    'pac_edad' => $edad,
+                    'pac_fecha_nacimiento' => $patient->getPacFechaNacimiento()->format('d-m-Y'),
+                    'pac_lengua_materna' => $patient->getPacLenguaMaterna(),
+                    'pac_direccion_completa' => $patient->getPacDireccionCompleta(),
+                    'pac_antecedentes' => $patient->getPacAntecedentes(),
+                    'pac_alergias' => $patient->getPacAlergias(),
+                    'pac_nombre_cuidador' => $patient->getPacNombreCuidador(),
+                    'pac_telefono_cuidador' => $patient->getPacTelefonoCuidador(),
+                    'pac_fecha_ingreso' => $patient->getPacFechaIngreso()->format('d-m-Y'),
+                ]
+                : null,
+        ];
 
-        return new JsonResponse($room);
+        return new JsonResponse($roomData, Response::HTTP_OK);
     }
 
-    #[Route('/{hab_id}/unsubscribe', name: 'api_habitaciones_unsubscribe', methods: ['PUT'])]
-    public function unsubscribe(string $hab_id, EntityManagerInterface $entityManager): JsonResponse
+
+    #[Route('/{hab_id}/discharge', name: 'api_habitaciones_discharge', methods: ['PUT'])]
+    public function discharge(string $hab_id, EntityManagerInterface $em): JsonResponse
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
@@ -128,30 +132,24 @@ final class HabitacionController extends AbstractController
 
         if (!$room->getPaciente()) {
             return new JsonResponse([
-                'message' => 'Habitación ya vacía',
-                'data' => [
-                    'hab_id' => $room->getHabId(),
-                    'hab_obs' => $room->getHabObs(),
-                    'paciente' => $room->getPaciente()
-                ]
+                'message' => 'La habitación ya está vacía'
             ]);
         }
 
-        $room->setHabObs('');
         $room->setPaciente(null);
+        $room->setHabObs('Buida');
 
-        $entityManager->persist($room);
-        $entityManager->flush();
+        $em->flush();
 
         return new JsonResponse([
-            'message' => 'Paciente desasignado correctamente',
+            'message' => 'Paciente dado de alta correctamente',
             'data' => [
                 'hab_id' => $room->getHabId(),
-                'hab_obs' => $room->getHabObs(),
-                'paciente' => $room->getPaciente()
+                'estado' => 'Buida'
             ]
         ]);
     }
+
 
     #[Route('/{hab_id}/assign', name: 'api_habitaciones_assign', methods: ['POST'])]
     public function assign(string $hab_id, Request $request, EntityManagerInterface $entityManager): JsonResponse
@@ -169,6 +167,7 @@ final class HabitacionController extends AbstractController
 
         $data = json_decode($request->getContent(), true);
         $patientId = $data['patientId'] ?? null;
+        $habObs  = $data['hab_obs'] ?? 'buida';
 
         if (!$patientId) {
             return new JsonResponse(['error' => 'ID del paciente no proporcionado'], 400);
@@ -180,7 +179,7 @@ final class HabitacionController extends AbstractController
         }
 
         $room->setPaciente($patient);
-        $room->setHabObs('Ocupada');
+        $room->setHabObs($habObs);
 
         $entityManager->persist($room);
         $entityManager->flush();
